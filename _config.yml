@@ -30,8 +30,10 @@ navigation:
     url: /sg17/
   - name: FGTIDA科普
     url: /fgtida/
-  - name: 小游戏
+  - name: 打砖块小游戏
     url: /neon/
+  - name: 弹球小游戏
+    url: /3dball/
 
 # 修改markdown引擎
 markdown: kramdown
