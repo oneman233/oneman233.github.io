@@ -36,6 +36,8 @@ navigation:
     url: /3dball/
   - name: 放置小游戏
     url: /city/
+  - name: 星球小游戏
+    url: /dyson/
 
 # 修改markdown引擎
 markdown: kramdown
