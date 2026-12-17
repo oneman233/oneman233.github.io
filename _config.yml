@@ -34,6 +34,8 @@ navigation:
     url: /neon/
   - name: 弹球小游戏
     url: /3dball/
+  - name: 放置小游戏
+    url: /city/
 
 # 修改markdown引擎
 markdown: kramdown

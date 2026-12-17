@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>微光之城 · Lumina City 3D</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🏙️</div>
+        <div>
+          <div class="brand-title">微光之城 · Lumina City 3D</div>
+          <div class="brand-sub">GPU合批实景生长 · 22种3D建筑 · 人口活力生态</div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="stat-dot" style="background: var(--gold); box-shadow: 0 0 8px var(--gold);"></span>
+          <div>
+            <span class="stat-label">市政资金</span>
+            <span class="stat-val" id="hudCoins">$0</span>
+          </div>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-dot" style="background: var(--emerald); box-shadow: 0 0 8px var(--emerald);"></span>
+          <div>
+            <span class="stat-label">每秒税收</span>
+            <span class="stat-val" id="hudIncome">$0 /s</span>
+          </div>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-dot" style="background: var(--sky); box-shadow: 0 0 8px var(--sky);"></span>
+          <div>
+            <span class="stat-label">常住人口</span>
+            <span class="stat-val" id="hudPop">12</span>
+          </div>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-dot" style="background: var(--violet); box-shadow: 0 0 8px var(--violet);"></span>
+          <div>
+            <span class="stat-label">城市蓝图</span>
+            <span class="stat-val" id="hudBlueprints">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnSound" type="button">🔊 音效: 开</button>
+        <button class="icon-btn" id="btnSaveModal" type="button">💾 存档</button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="main-grid">
+      <!-- Left: Living 3D City Diorama -->
+      <section class="panel city-panel">
+        <div class="stage-wrap mood-day" id="stageWrap">
+          <div id="threeContainer"></div>
+          <canvas id="overlayCanvas"></canvas>
+
+          <div class="stage-top-bar">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge" id="badgeLevel">Lv.1 微光小镇</span>
+              <span class="badge" id="badgeRendered">实景建筑 1 栋</span>
+              <span class="badge" id="badgeMult">税收 x1.00</span>
+            </div>
+            <div class="mood-switcher">
+              <button class="mood-btn active" data-mood="day" type="button">☀️ 白天</button>
+              <button class="mood-btn" data-mood="night" type="button">🌙 夜景</button>
+            </div>
+          </div>
+
+          <div class="stage-bottom-bar">
+            <div class="stage-hint">点击岛屿征税 · 拖拽360°旋转 · 滚轮缩放赏城</div>
+            <div class="cam-controls">
+              <button class="cam-btn" id="btnCamOut" type="button">－</button>
+              <button class="cam-btn" id="btnCamIn" type="button">＋</button>
+              <button class="cam-btn" id="btnCamReset" type="button">↺ 重置</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Population Vitality & City Rank Progression Bar -->
+        <div class="pop-box">
+          <div class="pop-head">
+            <span style="font-weight:700; color:var(--sky);" id="popRankLabel">👥 人口红利 +0% · 宜居 100%</span>
+            <span id="popNextLabel" style="font-size:11.5px; color:var(--text-1); font-variant-numeric:tabular-nums;">距下一级还差 38 人</span>
+          </div>
+          <div class="pop-track">
+            <div class="pop-fill" id="popFill"></div>
+          </div>
+          <div class="pop-sub-row">
+            <span id="popCrowdInfo">🚶 街头行人 15 · 🚗 车流 2 · ⛵ 游船 1</span>
+            <span id="popTierMult" style="color:var(--emerald); font-weight:700;">城市等级加成 x1.00</span>
+          </div>
+        </div>
+
+        <div class="festival-box">
+          <div class="fest-head">
+            <span style="font-weight:700; color:var(--gold);">🎆 城市庆典（人口越多充能越快）</span>
+            <span id="festStatus" style="color:var(--text-1); font-variant-numeric:tabular-nums;">0%</span>
+          </div>
+          <div class="fest-track">
+            <div class="fest-fill" id="festFill"></div>
+          </div>
+          <div class="fest-actions">
+            <button class="btn-primary btn-gold" id="btnFestival" type="button" disabled>筹备中 (0%)</button>
+            <button class="icon-btn" id="btnAutoFest" type="button" style="display:none;">自动庆典: 关</button>
+          </div>
+        </div>
+
+        <div class="quick-metrics">
+          <div class="metric-card">
+            <div class="k">点击征税</div>
+            <div class="v" id="statClick" style="color:var(--gold);">+$2</div>
+          </div>
+          <div class="metric-card">
+            <div class="k">已建建筑总数</div>
+            <div class="v" id="statTotalBldgs" style="color:var(--emerald);">1 栋</div>
+          </div>
+          <div class="metric-card">
+            <div class="k">图鉴解锁</div>
+            <div class="v" id="statKinds" style="color:var(--sky);">1 / 22 种</div>
+          </div>
+          <div class="metric-card">
+            <div class="k">跨周目蓝图</div>
+            <div class="v" id="statLegacyCount" style="color:var(--violet);">0 / 7</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: 3 Clean Tabs -->
+      <section class="panel">
+        <nav class="tabs-bar" role="tablist">
+          <button class="tab-btn active" data-tab="build" type="button">🏗️ 城市建设 (22种建模)</button>
+          <button class="tab-btn" data-tab="legacy" type="button">📐 跨周目蓝图<span class="tab-dot" id="legacyDot" style="display:none;"></span></button>
+          <button class="tab-btn" data-tab="milestones" type="button">🏆 城市名片</button>
+        </nav>
+
+        <!-- Tab 1: Buildings -->
+        <div class="tab-content active" id="tab-build">
+          <div class="build-toolbar">
+            <div class="cat-pills">
+              <button class="cat-pill active" data-cat="all" type="button">全部 22</button>
+              <button class="cat-pill" data-cat="res" type="button">🏡 居住生态</button>
+              <button class="cat-pill" data-cat="com" type="button">🎡 商业文旅</button>
+              <button class="cat-pill" data-cat="ind" type="button">⚡ 工业交通</button>
+              <button class="cat-pill" data-cat="won" type="button">🏛️ 地标奇观</button>
+            </div>
+            <div class="buy-modes">
+              <button class="mode-btn active" data-buy="1" type="button">x1</button>
+              <button class="mode-btn" data-buy="5" type="button">x5</button>
+              <button class="mode-btn" data-buy="max" type="button">MAX</button>
+            </div>
+          </div>
+          <div class="bldg-list" id="bldgList"></div>
+        </div>
+
+        <!-- Tab 2: Compact Cross-Prestige Blueprint Tree (7 nodes only) -->
+        <div class="tab-content" id="tab-legacy">
+          <div class="prestige-banner">
+            <div class="p-row">
+              <div class="p-title">📐 规划新都 · 跨周目成长</div>
+              <span style="font-size:11.5px; color:#ddd6fe;" id="pCountBadge">第 1 座城市</span>
+            </div>
+            <div class="p-desc">
+              本轮累计 GDP 达到 <strong>50,000</strong> 后可迁都重建，保留所有<strong>城市蓝图</strong>与下方 7 项精简跨周目天赋，每枚蓝图永久提升全城税收。
+            </div>
+            <div class="p-mini-stats">
+              <div class="p-mini"><div class="k">持有蓝图</div><div class="v" id="pOwned">0</div></div>
+              <div class="p-mini"><div class="k">本次可得</div><div class="v" id="pPending">+0</div></div>
+              <div class="p-mini"><div class="k">下枚所需GDP</div><div class="v" id="pNext" style="font-size:13px;">$50.0K</div></div>
+            </div>
+            <button class="btn-primary btn-violet" id="btnPrestige" type="button" disabled>需要本轮累计 $50.0K GDP</button>
+          </div>
+
+          <div class="legacy-tree-box">
+            <div style="font-size:12px; font-weight:700; color:var(--text-1); margin-bottom:6px;">精简跨周目蓝图天赋（共 7 项，永久保留）</div>
+            <div class="legacy-canvas" id="legacyCanvas">
+              <svg class="legacy-svg" id="legacySvg" viewBox="0 0 500 290" preserveAspectRatio="none"></svg>
+              <div id="legacyNodes"></div>
+            </div>
+          </div>
+
+          <div class="legacy-inspector">
+            <div style="flex:1; min-width:180px;">
+              <div style="font-size:14px; font-weight:700;" id="legName">点击上方天赋节点</div>
+              <div style="font-size:12px; color:var(--text-1); margin-top:3px;" id="legDesc">仅保留 7 个高价值跨周目节点，轻松养成无负担。</div>
+              <div style="font-size:11px; color:var(--text-2); margin-top:3px;" id="legReq"></div>
+            </div>
+            <button class="btn-primary btn-violet" id="btnBuyLegacy" type="button" style="flex:0 0 auto; min-width:128px;" disabled>选择节点</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Milestones & Stats -->
+        <div class="tab-content" id="tab-milestones">
+          <div style="font-size:13.5px; font-weight:700;">城市里程碑（每完成 1 项永久 +8% 税收）</div>
+          <div class="ach-grid" id="achGrid"></div>
+          <div style="font-size:13.5px; font-weight:700; margin-top:4px;">市政统计</div>
+          <div class="quick-metrics" style="grid-template-columns:repeat(auto-fill, minmax(145px, 1fr));" id="statsGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Save Modal -->
+  <div class="modal-backdrop" id="saveModal">
+    <div class="modal-card">
+      <div style="font-size:16px; font-weight:700;">💾 城市存档管理</div>
+      <div style="font-size:12.5px; color:var(--text-1);">自动保存至浏览器本地，可导出 Base64 存档码备份或跨设备导入。</div>
+      <textarea class="save-textarea" id="saveTextarea" placeholder="点击「导出并复制」生成存档码，或粘贴存档码后点击「导入」..."></textarea>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="btnExportSave" type="button">导出并复制</button>
+        <button class="btn-ghost" id="btnImportSave" type="button">导入存档</button>
+        <button class="btn-danger" id="btnHardReset" type="button">清空重玩</button>
+        <button class="btn-primary" id="btnCloseSave" type="button" style="flex:0;">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-card">
+      <div style="font-size:16px; font-weight:700;" id="confirmTitle">确认操作</div>
+      <div style="font-size:13px; color:var(--text-1);" id="confirmBody"></div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="btnConfirmCancel" type="button">取消</button>
+        <button class="btn-primary btn-violet" id="btnConfirmOk" type="button" style="flex:0;">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <!-- Modular Scripts (Easy to extend!) -->
+  <script src="js/buildings-config.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/city-engine.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
