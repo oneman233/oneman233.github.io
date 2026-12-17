@@ -229,9 +229,9 @@
     const toAdd = Math.min(target, cap) - cur;
     for (let i = 0; i < toAdd; i++) {
       const idx = cur + i;
-      if (u.cat === 'surface') DG.models.spawnSurface(u.id, idx, sceneCtx);
-      else if (u.cat === 'orbit') DG.models.spawnOrbit(u.id, idx, sceneCtx);
-      else if (u.cat === 'dyson') DG.models.spawnDyson(u.id, idx, sceneCtx);
+      if (u.cat === 'surface') (u.v2 ? DG.models.spawnSurface2 : DG.models.spawnSurface)(u.id, idx, sceneCtx);
+      else if (u.cat === 'orbit') (u.v2 ? DG.models.spawnOrbit2 : DG.models.spawnOrbit)(u.id, idx, sceneCtx);
+      else if (u.cat === 'dyson') (u.v2 ? DG.models.spawnDyson2 : DG.models.spawnDyson)(u.id, idx, sceneCtx);
     }
     spawnedCounts[u.id] = Math.min(target, cap);
     const surfTotal = UPGRADES.filter(x => x.cat === 'surface').reduce((a, x) => a + (state.counts[x.id] || 0), 0);
